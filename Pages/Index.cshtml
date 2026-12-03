@@ -1,0 +1,610 @@
+@page
+@model IndexModel
+@{
+    // =====================================================================
+    // EDIT ALL PORTFOLIO CONTENT IN THIS FILE. No JSON or content service.
+    // Text, cards, image paths, navigation and footer are ordinary HTML below.
+    // Replace [bracketed placeholders] with your details before publishing.
+    // =====================================================================
+    ViewData["Title"] = "Ikmal | System Developer";
+    ViewData["Description"] = "Ikmal's developer portfolio: about me, education, technical skills, projects, experience, certificates, and contact.";
+    ViewData["IsHome"] = true;
+
+    // CONTACT AND SOCIAL LINKS: enter your real details; blanks are inactive.
+    var contactEmail = "ikmalmy05@gmail.com";
+    var gitHubUrl = WebsiteUrl("https://github.com/ikmalmy05-hub");
+    var linkedInUrl = WebsiteUrl("");
+    var siteUrl = WebsiteUrl("");
+    ViewData["CanonicalUrl"] = siteUrl;
+
+    // OPTIONAL FILES: add the files first, then replace null with these paths.
+    // Example: string? portraitPath = "~/images/portrait.jpg";
+    // Example: string? resumePath = "~/files/resume.pdf";
+    string? portraitPath = null;
+    string? resumePath = null;
+
+    // EDUCATION: leave null to hide CGPA, or enter your real result as text.
+    // Example format only: string? educationCgpa = "Your CGPA / grading scale";
+    string? educationCgpa = null;
+
+    // PROJECT LINKS: use your public website and/or GitHub repository URL.
+    // Project text, technology tags and screenshots are in SECTION 5 below.
+    var helpdeskUrl = WebsiteUrl("");
+    var helpdeskGitHubUrl = WebsiteUrl("");
+    var maintainXUrl = WebsiteUrl("");
+    var maintainXGitHubUrl = WebsiteUrl("");
+    var kaizenUrl = WebsiteUrl("");
+    var kaizenGitHubUrl = WebsiteUrl("");
+    var documentApprovalUrl = WebsiteUrl("");
+    var documentApprovalGitHubUrl = WebsiteUrl("");
+
+    // CERTIFICATE LINKS: use a public credential / verification URL.
+    // Certificate names, issuers and dates are in SECTION 7 below.
+    var courseCredentialUrl = WebsiteUrl("");
+    var professionalCredentialUrl = WebsiteUrl("");
+    var awardCredentialUrl = WebsiteUrl("");
+
+    // Helpers below are behavior only. No portfolio content is loaded here.
+    contactEmail = contactEmail.Trim();
+    var contactConfigured = !contactEmail.Contains('\r') && !contactEmail.Contains('\n')
+        && System.Net.Mail.MailAddress.TryCreate(contactEmail, out var address)
+        && string.Equals(address.Address, contactEmail, StringComparison.OrdinalIgnoreCase)
+        && !new[] { "example.com", "example.org", "example.net" }
+            .Contains(address.Host, StringComparer.OrdinalIgnoreCase);
+
+    string? contactDraftUrl = null;
+    if (contactConfigured && Model.ContactDraftReady)
+    {
+        var subject = "Portfolio enquiry: " + Model.Input.Subject.Trim();
+        var body = $"Name: {Model.Input.Name.Trim()}\nEmail: {Model.Input.Email.Trim()}\n\n{Model.Input.Message.Trim()}";
+        contactDraftUrl = $"mailto:{Uri.EscapeDataString(contactEmail)}?subject={Uri.EscapeDataString(subject)}&body={Uri.EscapeDataString(body)}";
+    }
+
+    static string? WebsiteUrl(string? value)
+    {
+        return Uri.TryCreate(value?.Trim(), UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+            && !string.IsNullOrWhiteSpace(uri.Host) && string.IsNullOrEmpty(uri.UserInfo)
+                ? uri.AbsoluteUri : null;
+    }
+}
+
+@* NAVIGATION: the eight links scroll to sections on this same page. *@
+<a href="#main-content" class="fixed left-4 top-3 z-[100] -translate-y-24 rounded-md bg-brand px-5 py-3 text-white focus:translate-y-0">Skip to content</a>
+<header data-mobile-header class="fixed inset-x-0 top-0 z-40 flex h-[72px] items-center justify-between border-b border-line bg-canvas px-5 lg:hidden">
+    <a href="#home" class="flex items-center gap-3" aria-label="Ikmal home"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-xl font-bold">i.</span><span class="text-base font-semibold">Ikmal<span class="block text-xs font-normal text-muted">Portfolio</span></span></a>
+    <button type="button" class="flex h-11 w-11 items-center justify-center rounded-md border border-line hover:bg-raised" data-menu-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><i class="fa-solid fa-bars text-lg" aria-hidden="true"></i></button>
+</header>
+<div class="fixed inset-0 z-40 bg-black/70 lg:hidden" data-nav-backdrop hidden></div>
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-50 hidden w-72 flex-col items-center gap-4 border-r border-line bg-canvas px-4 py-5 lg:flex lg:w-[104px] lg:px-2" aria-label="Portfolio navigation">
+    <a href="#home" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-2xl font-bold" aria-label="Ikmal home">i.</a>
+    <button type="button" data-menu-close class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-md hover:bg-raised lg:hidden" aria-label="Close navigation"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
+    <nav class="my-auto grid w-full min-h-0 gap-1 overflow-y-auto" aria-label="Main navigation">
+        <a href="#home" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="home"><i class="fa-solid fa-house w-5 text-center text-base" aria-hidden="true"></i><span>Home</span></a>
+        <a href="#about" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="about"><i class="fa-solid fa-user w-5 text-center text-base" aria-hidden="true"></i><span>About</span></a>
+        <a href="#education" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="education"><i class="fa-solid fa-graduation-cap w-5 text-center text-base" aria-hidden="true"></i><span>Education</span></a>
+        <a href="#skills" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="skills"><i class="fa-solid fa-code w-5 text-center text-base" aria-hidden="true"></i><span>Skills</span></a>
+        <a href="#projects" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="projects"><i class="fa-solid fa-laptop-code w-5 text-center text-base" aria-hidden="true"></i><span>Projects</span></a>
+        <a href="#experience" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="experience"><i class="fa-solid fa-briefcase w-5 text-center text-base" aria-hidden="true"></i><span>Experience</span></a>
+        <a href="#certificates" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="certificates"><i class="fa-solid fa-award w-5 text-center text-base" aria-hidden="true"></i><span>Certificates</span></a>
+        <a href="#contact" class="nav-link relative flex min-h-12 items-center gap-4 rounded-md px-4 py-2 text-sm font-medium text-muted transition hover:bg-surface hover:text-accent lg:min-h-14 lg:flex-col lg:justify-center lg:gap-1 lg:px-0 lg:text-xs" data-section="contact"><i class="fa-solid fa-envelope w-5 text-center text-base" aria-hidden="true"></i><span>Contact</span></a>
+    </nav>
+    <button type="button" data-share class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted hover:bg-raised hover:text-accent" aria-label="Share portfolio" title="Share portfolio"><i class="fa-solid fa-share-nodes text-lg" aria-hidden="true"></i></button>
+</aside>
+<div class="page-shell pt-[72px] lg:ml-[104px] lg:pt-0">
+<main id="main-content" tabindex="-1">
+
+@* SECTION 1: HERO - Name, tagline, photo and field of study. *@
+<section id="home" class="border-b border-line" aria-labelledby="hero-title">
+    <div class="mx-auto flex min-h-[780px] max-w-7xl flex-col px-6 lg:min-h-[max(800px,100svh)] lg:px-10">
+        <div class="flex flex-wrap items-center justify-between gap-4 py-7 sm:py-9">
+            <div class="flex items-center gap-4 text-sm text-muted">
+                <span>Let's connect</span><span class="h-px w-7 bg-line" aria-hidden="true"></span>
+                @if (gitHubUrl is { } heroGitHub)
+                {
+                    <a href="@heroGitHub" target="_blank" rel="noopener noreferrer" class="flex h-11 w-11 items-center justify-center text-lg hover:text-accent" aria-label="GitHub (opens in a new tab)"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
+                }
+                @if (linkedInUrl is { } heroLinkedIn)
+                {
+                    <a href="@heroLinkedIn" target="_blank" rel="noopener noreferrer" class="flex h-11 w-11 items-center justify-center text-lg hover:text-accent" aria-label="LinkedIn (opens in a new tab)"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>
+                }
+                <a href="#contact" class="flex h-11 w-11 items-center justify-center text-lg hover:text-accent" aria-label="Contact Ikmal"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
+            </div>
+            <p class="hidden text-xs tracking-[0.16em] text-muted sm:block">PERSONAL PORTFOLIO <span class="mx-3 text-accent">/</span> @DateTime.UtcNow.Year</p>
+        </div>
+        <div class="grid flex-1 items-center gap-12 py-8 md:grid-cols-2 lg:gap-14 lg:py-10">
+            <div class="min-w-0">
+                <p class="mb-5 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.16em] text-accent"><i class="fa-solid fa-circle text-[7px]" aria-hidden="true"></i>Developer. Problem solver.</p>
+                <h1 id="hero-title" class="text-[clamp(2.6rem,5vw,4.3rem)] font-bold leading-[1.15] tracking-[-0.055em]">Hi, I'm Ikmal<span class="text-brand">.</span></h1>
+                <p class="mt-4 text-2xl font-medium tracking-tight">System Developer</p>
+                @* Replace the bracketed field with your actual field of study. *@
+                <p class="mt-4 inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-surface px-4 py-2.5 text-sm text-muted"><i class="fa-solid fa-graduation-cap text-accent" aria-hidden="true"></i><span>Field of study: <span class="text-copy">Diploma In Computer Science</span></span></p>
+                <p class="mt-6 max-w-xl text-base leading-8 text-muted">I build practical web applications that make everyday work simpler. From the first workflow to the final interface, I turn complex processes into clear, usable systems.</p>
+                <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+                    <a href="#about" class="inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md bg-brand px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1d4ed8]"><i class="fa-solid fa-user" aria-hidden="true"></i>More about me</a>
+                    <a href="#projects" class="inline-flex min-h-11 items-center gap-3 text-sm font-medium hover:text-accent">Explore my work<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="min-w-0 px-2 sm:px-5 md:pr-0">
+<div class="hero-card relative mx-auto w-full max-w-[400px] pb-8 pl-3 pt-3">
+    <div class="hero-card-frame absolute bottom-12 left-0 right-5 top-0 border border-brand/35" aria-hidden="true"></div>
+    <div class="hero-card-panel relative aspect-[4/4.55] overflow-hidden border border-line bg-surface">
+        @if (portraitPath is { } heroPhoto)
+        {
+            <img src="@Url.Content(heroPhoto)" alt="Portrait of Ikmal" width="800" height="910" class="h-full w-full object-cover object-top" />
+        }
+        else
+        {
+            <div class="relative flex h-full flex-col items-center justify-center">
+                <span class="absolute left-6 top-6 font-mono text-xs text-muted" aria-hidden="true">&lt;developer /&gt;</span>
+                <div class="absolute left-1/2 top-[44%] aspect-square w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line" aria-hidden="true"></div>
+                <div class="absolute left-1/2 top-[44%] aspect-square w-3/5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-line/60" aria-hidden="true"></div>
+                <span class="relative pr-4 text-[clamp(7rem,15vw,11rem)] font-bold leading-none tracking-[-0.10em]" aria-hidden="true">IH<span class="text-brand">.</span></span>
+                <span class="relative mt-5 h-0.5 w-7 bg-brand" aria-hidden="true"></span>
+                <strong class="relative mt-4 text-base font-medium">Ikmal</strong>
+                <span class="relative mt-1 text-xs tracking-wide text-muted">System Developer</span>
+            </div>
+        }
+    </div>
+    <span class="hero-card-corner absolute right-0 top-3 h-16 w-16 border-r-[3px] border-t-[3px] border-brand" aria-hidden="true"></span>
+    <div class="absolute bottom-2 left-0 right-5 flex items-center gap-4 border border-line bg-raised p-4 shadow-xl sm:-left-3 sm:p-5">
+        <span class="h-8 w-1.5 shrink-0 bg-brand" aria-hidden="true"></span>
+        <p class="text-xs leading-6 text-muted">Designed around people.<br /><strong class="font-medium text-copy">Built for everyday work.</strong></p>
+        <i class="fa-solid fa-code ml-auto text-lg text-accent" aria-hidden="true"></i>
+    </div>
+</div>
+</div>
+        </div>
+        <div class="mt-6 grid gap-6 border-t border-line py-8 sm:grid-cols-2 xl:grid-cols-[1fr_1.25fr_1.5fr_auto] xl:items-center">
+            <div class="flex items-center gap-4"><i class="fa-solid fa-location-dot text-2xl text-accent" aria-hidden="true"></i><p class="text-xs text-muted">Based in<strong class="mt-1 block text-sm font-medium text-copy">Malaysia</strong></p></div>
+            <div class="flex items-center gap-4"><i class="fa-solid fa-code text-2xl text-accent" aria-hidden="true"></i><p class="text-xs text-muted">My core stack<strong class="mt-1 block text-sm font-medium text-copy">ASP.NET Core &amp; C#</strong></p></div>
+            <div class="flex items-center gap-4"><i class="fa-solid fa-database text-2xl text-accent" aria-hidden="true"></i><p class="text-xs text-muted">Built around<strong class="mt-1 block text-sm font-medium text-copy">Real business workflows</strong></p></div>
+            <a href="#about" class="inline-flex min-h-11 items-center gap-3 text-xs text-muted hover:text-accent"><i class="fa-solid fa-computer-mouse text-lg" aria-hidden="true"></i>Scroll to explore<i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</section>
+
+@* SECTION 2: ABOUT ME - Biography, interests and career goals. *@
+<section id="about" class="py-20 sm:py-24" aria-labelledby="about-title">
+    <header class="mx-auto mb-10 max-w-3xl px-6 text-center sm:mb-12"><p class="text-xs font-medium uppercase tracking-[0.18em] text-accent">A little about me</p><h2 id="about-title" class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">About Me</h2><span class="mx-auto mt-5 block h-0.5 w-10 bg-brand" aria-hidden="true"></span></header>
+    <div class="mx-auto grid max-w-6xl items-start gap-10 px-6 md:grid-cols-[1.2fr_0.8fr] lg:gap-16 lg:px-10">
+        <div>
+            <h3 class="text-2xl font-semibold leading-snug tracking-tight">Thoughtful systems.<br />Simpler everyday work.</h3>
+            <p class="mt-5 text-base leading-8 text-muted">I am a system developer focused on building in-house applications with ASP.NET Core, C#, and SQL Server. I enjoy understanding how people work, simplifying business processes, and turning ideas into practical digital experiences.</p>
+            <p class="mt-4 text-base leading-8 text-muted">My interests include web development, user interface design, and workflow automation. My goal is to keep growing as a full-stack developer and build reliable, accessible software that solves meaningful problems.</p>
+            <a href="#contact" class="mt-7 inline-flex min-h-[52px] items-center justify-center gap-3 rounded-md bg-brand px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1d4ed8]"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Let's connect</a>
+        </div>
+        <div class="grid gap-4">
+            <div class="flex items-start gap-4 rounded-lg border border-line bg-surface p-5"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand/10 text-accent"><i class="fa-solid fa-code text-lg" aria-hidden="true"></i></span><div><h3 class="font-medium">Full-stack development</h3><p class="mt-2 text-sm leading-6 text-muted">From the user interface to application logic and databases.</p></div></div>
+            <div class="flex items-start gap-4 rounded-lg border border-line bg-surface p-5"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand/10 text-accent"><i class="fa-solid fa-user-check text-lg" aria-hidden="true"></i></span><div><h3 class="font-medium">People-first interfaces</h3><p class="mt-2 text-sm leading-6 text-muted">Clear navigation, readable content, and straightforward actions.</p></div></div>
+            <div class="flex items-start gap-4 rounded-lg border border-line bg-surface p-5"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-brand/10 text-accent"><i class="fa-solid fa-lightbulb text-lg" aria-hidden="true"></i></span><div><h3 class="font-medium">Continuous improvement</h3><p class="mt-2 text-sm leading-6 text-muted">Learning through practical projects and thoughtful problem solving.</p></div></div>
+        </div>
+    </div>
+</section>
+
+@* SECTION 3: EDUCATION - Replace the bracketed placeholders. Duplicate the
+   article for another qualification. CGPA is optional and hidden by default. *@
+<section id="education" class="border-y border-line bg-surface py-20 sm:py-24" aria-labelledby="education-title">
+    <header class="mx-auto mb-10 max-w-3xl px-6 text-center sm:mb-12"><p class="text-xs font-medium uppercase tracking-[0.18em] text-accent">My academic background</p><h2 id="education-title" class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Education</h2><span class="mx-auto mt-5 block h-0.5 w-10 bg-brand" aria-hidden="true"></span></header>
+    <div class="mx-auto max-w-5xl px-6 lg:px-10">
+        <article class="relative overflow-hidden rounded-xl border border-line bg-canvas p-6 sm:p-8">
+            <span class="absolute inset-y-0 left-0 w-1 bg-brand" aria-hidden="true"></span>
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-2xl text-accent"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-medium uppercase tracking-widest text-accent">Diploma / degree</p>
+                    <h3 class="mt-3 text-xl font-semibold leading-snug sm:text-2xl">Diploma In Computer Science</h3>
+                    <p class="mt-3 text-base text-muted">Universiti Malaysia Pahang Al-Sultan Abdullah</p>
+                    <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted">
+                        <p class="inline-flex items-center gap-2"><i class="fa-regular fa-calendar text-accent" aria-hidden="true"></i>2024 &ndash; 2026</p>
+                        <p class="inline-flex items-center gap-2"><i class="fa-solid fa-location-dot text-accent" aria-hidden="true"></i>Muadzam Shah, Pahang</p>
+                        @if (!string.IsNullOrWhiteSpace(educationCgpa))
+                        {
+                            <p class="inline-flex items-center gap-2"><i class="fa-solid fa-star text-accent" aria-hidden="true"></i>CGPA: @educationCgpa</p>
+                        }
+                    </div>
+                    <p class="mt-6 border-t border-line pt-5 text-sm leading-7 text-muted">Final-year project: IoT Fingerprint-Based Exam Hall</p>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+@* SECTION 4: TECHNICAL SKILLS - Edit the skill labels directly. No ratings
+   or proficiency percentages are invented. Remove tools you do not use. *@
+<section id="skills" class="py-20 sm:py-24" aria-labelledby="skills-title">
+    <header class="mx-auto mb-10 max-w-3xl px-6 text-center sm:mb-12"><p class="text-xs font-medium uppercase tracking-[0.18em] text-accent">Tools I work with</p><h2 id="skills-title" class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Technical Skills</h2><span class="mx-auto mt-5 block h-0.5 w-10 bg-brand" aria-hidden="true"></span></header>
+    <div class="mx-auto grid max-w-6xl gap-5 px-6 md:grid-cols-3 lg:px-10">
+        <article class="rounded-xl border border-line bg-surface p-6 sm:p-7">
+            <i class="fa-solid fa-code text-2xl text-accent" aria-hidden="true"></i>
+            <h3 class="mt-5 text-lg font-semibold">Application development</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">Turning requirements into working web applications.</p>
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Application development skills">
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">C#</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">ASP.NET Core</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">Razor Pages</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">REST APIs</li>
+            </ul>
+        </article>
+        <article class="rounded-xl border border-line bg-surface p-6 sm:p-7">
+            <i class="fa-solid fa-window-maximize text-2xl text-accent" aria-hidden="true"></i>
+            <h3 class="mt-5 text-lg font-semibold">Front-end development</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">Building clear, responsive user interfaces.</p>
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Front-end development skills">
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">HTML</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">CSS</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">JavaScript</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">Tailwind CSS</li>
+            </ul>
+        </article>
+        <article class="rounded-xl border border-line bg-surface p-6 sm:p-7">
+            <i class="fa-solid fa-database text-2xl text-accent" aria-hidden="true"></i>
+            <h3 class="mt-5 text-lg font-semibold">Databases &amp; tools</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">Working with data, source control, and deployment.</p>
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Databases &amp; tools skills">
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">SQL Server</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">Git</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">GitHub</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">Visual Studio</li>
+                <li class="rounded-md border border-line bg-canvas px-3 py-2 text-sm">IIS</li>
+            </ul>
+        </article>
+    </div>
+</section>
+
+@* SECTION 5: PROJECTS - Four starter cards. Keep your strongest 3-6 projects.
+   Replace the bundled illustrative pictures with approved screenshots.
+   Each card has a description, technology tags, website and GitHub actions.
+   Only public links should be shared; blank links are intentionally inactive. *@
+<section id="projects" class="border-y border-line bg-surface py-20 sm:py-24" aria-labelledby="projects-title">
+    <header class="mx-auto mb-10 max-w-3xl px-6 text-center sm:mb-12"><p class="text-xs font-medium uppercase tracking-[0.18em] text-accent">Selected work</p><h2 id="projects-title" class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Projects</h2><span class="mx-auto mt-5 block h-0.5 w-10 bg-brand" aria-hidden="true"></span></header>
+    <div class="mx-auto max-w-6xl px-6 lg:px-10">
+        <p class="mx-auto mb-10 max-w-2xl text-center text-base leading-8 text-muted">A selection of practical systems built to simplify everyday work.</p>
+        <div class="grid gap-6 md:grid-cols-2">
+            @* i-MIS Helpdesk: edit this card and its two URL values at the top. *@
+            <article data-project class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-canvas">
+                <a href="@(helpdeskUrl ?? helpdeskGitHubUrl)" target="@(helpdeskUrl is null && helpdeskGitHubUrl is null ? null : "_blank")" rel="@(helpdeskUrl is null && helpdeskGitHubUrl is null ? null : "noopener noreferrer")" aria-disabled="@(helpdeskUrl is null && helpdeskGitHubUrl is null ? "true" : null)" class="project-link group relative block border-b border-line" data-project-link>
+                    <div class="aspect-[57/35] overflow-hidden bg-raised"><img src="~/images/projects/mis-helpdesk.png" alt="i-MIS Helpdesk illustrative interface; replace with your approved project screenshot." width="1140" height="700" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] group-focus-visible:scale-[1.025]" /></div>
+                    @* Remove this badge only after replacing the mockup with a real screenshot. *@
+                    <span class="absolute left-3 top-3 rounded border border-line bg-canvas px-2.5 py-1 text-xs text-muted">Sample interface</span>
+                    @if (helpdeskUrl is not null || helpdeskGitHubUrl is not null)
+                    {
+                        <span class="sr-only">Open i-MIS Helpdesk project link in a new tab</span>
+                    }
+                </a>
+                <div class="flex flex-1 flex-col p-6 sm:p-7">
+                    <p class="text-xs font-medium uppercase tracking-[0.12em] text-accent">Employee support</p>
+                    <h3 class="mt-3 text-xl font-semibold">i-MIS Helpdesk</h3>
+                    <p class="mt-3 text-sm leading-7 text-muted">An employee support system for submitting IT requests, assigning a person in charge, tracking work time, and keeping conversations in one place.</p>
+                    <ul class="mb-6 mt-5 flex flex-wrap gap-2" aria-label="i-MIS Helpdesk technologies">
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">ASP.NET Core</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">C#</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">SQL Server</li>
+                    </ul>
+                    <div class="mt-auto flex flex-wrap gap-3 border-t border-line pt-5">
+                        @if (helpdeskUrl is not null)
+                        {
+                            <a href="@helpdeskUrl" target="_blank" rel="noopener noreferrer" data-project-website class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> for i-MIS Helpdesk (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the helpdeskUrl value in Pages/Index.cshtml"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                        @if (helpdeskGitHubUrl is not null)
+                        {
+                            <a href="@helpdeskGitHubUrl" target="_blank" rel="noopener noreferrer" data-project-github class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> for i-MIS Helpdesk (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the helpdeskGitHubUrl value in Pages/Index.cshtml"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                    </div>
+                </div>
+            </article>
+
+            @* MaintainX: edit this card and its two URL values at the top. *@
+            <article data-project class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-canvas">
+                <a href="@(maintainXUrl ?? maintainXGitHubUrl)" target="@(maintainXUrl is null && maintainXGitHubUrl is null ? null : "_blank")" rel="@(maintainXUrl is null && maintainXGitHubUrl is null ? null : "noopener noreferrer")" aria-disabled="@(maintainXUrl is null && maintainXGitHubUrl is null ? "true" : null)" class="project-link group relative block border-b border-line" data-project-link>
+                    <div class="aspect-[57/35] overflow-hidden bg-raised"><img src="~/images/projects/maintainx.png" alt="MaintainX illustrative interface; replace with your approved project screenshot." width="1140" height="700" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] group-focus-visible:scale-[1.025]" /></div>
+                    @* Remove this badge only after replacing the mockup with a real screenshot. *@
+                    <span class="absolute left-3 top-3 rounded border border-line bg-canvas px-2.5 py-1 text-xs text-muted">Sample interface</span>
+                    @if (maintainXUrl is not null || maintainXGitHubUrl is not null)
+                    {
+                        <span class="sr-only">Open MaintainX project link in a new tab</span>
+                    }
+                </a>
+                <div class="flex flex-1 flex-col p-6 sm:p-7">
+                    <p class="text-xs font-medium uppercase tracking-[0.12em] text-accent">Maintenance operations</p>
+                    <h3 class="mt-3 text-xl font-semibold">MaintainX</h3>
+                    <p class="mt-3 text-sm leading-7 text-muted">A maintenance platform that brings together machine status, repair tickets, spare-parts inventory, and planned maintenance activities.</p>
+                    <ul class="mb-6 mt-5 flex flex-wrap gap-2" aria-label="MaintainX technologies">
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">Razor Pages</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">C#</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">SQL Server</li>
+                    </ul>
+                    <div class="mt-auto flex flex-wrap gap-3 border-t border-line pt-5">
+                        @if (maintainXUrl is not null)
+                        {
+                            <a href="@maintainXUrl" target="_blank" rel="noopener noreferrer" data-project-website class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> for MaintainX (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the maintainXUrl value in Pages/Index.cshtml"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                        @if (maintainXGitHubUrl is not null)
+                        {
+                            <a href="@maintainXGitHubUrl" target="_blank" rel="noopener noreferrer" data-project-github class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> for MaintainX (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the maintainXGitHubUrl value in Pages/Index.cshtml"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                    </div>
+                </div>
+            </article>
+
+            @* Isuzu Kaizen: edit this card and its two URL values at the top. *@
+            <article data-project class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-canvas">
+                <a href="@(kaizenUrl ?? kaizenGitHubUrl)" target="@(kaizenUrl is null && kaizenGitHubUrl is null ? null : "_blank")" rel="@(kaizenUrl is null && kaizenGitHubUrl is null ? null : "noopener noreferrer")" aria-disabled="@(kaizenUrl is null && kaizenGitHubUrl is null ? "true" : null)" class="project-link group relative block border-b border-line" data-project-link>
+                    <div class="aspect-[57/35] overflow-hidden bg-raised"><img src="~/images/projects/kaizen.png" alt="Isuzu Kaizen illustrative interface; replace with your approved project screenshot." width="1140" height="700" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] group-focus-visible:scale-[1.025]" /></div>
+                    @* Remove this badge only after replacing the mockup with a real screenshot. *@
+                    <span class="absolute left-3 top-3 rounded border border-line bg-canvas px-2.5 py-1 text-xs text-muted">Sample interface</span>
+                    @if (kaizenUrl is not null || kaizenGitHubUrl is not null)
+                    {
+                        <span class="sr-only">Open Isuzu Kaizen project link in a new tab</span>
+                    }
+                </a>
+                <div class="flex flex-1 flex-col p-6 sm:p-7">
+                    <p class="text-xs font-medium uppercase tracking-[0.12em] text-accent">Ideas &amp; improvement</p>
+                    <h3 class="mt-3 text-xl font-semibold">Isuzu Kaizen</h3>
+                    <p class="mt-3 text-sm leading-7 text-muted">A continuous-improvement system for idea submissions, department validation, committee evaluations, and publishing award results.</p>
+                    <ul class="mb-6 mt-5 flex flex-wrap gap-2" aria-label="Isuzu Kaizen technologies">
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">ASP.NET Core</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">C#</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">Tailwind CSS</li>
+                    </ul>
+                    <div class="mt-auto flex flex-wrap gap-3 border-t border-line pt-5">
+                        @if (kaizenUrl is not null)
+                        {
+                            <a href="@kaizenUrl" target="_blank" rel="noopener noreferrer" data-project-website class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> for Isuzu Kaizen (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the kaizenUrl value in Pages/Index.cshtml"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                        @if (kaizenGitHubUrl is not null)
+                        {
+                            <a href="@kaizenGitHubUrl" target="_blank" rel="noopener noreferrer" data-project-github class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> for Isuzu Kaizen (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the kaizenGitHubUrl value in Pages/Index.cshtml"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                    </div>
+                </div>
+            </article>
+
+            @* Document Approval: edit this card and its two URL values at the top. *@
+            <article data-project class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-canvas">
+                <a href="@(documentApprovalUrl ?? documentApprovalGitHubUrl)" target="@(documentApprovalUrl is null && documentApprovalGitHubUrl is null ? null : "_blank")" rel="@(documentApprovalUrl is null && documentApprovalGitHubUrl is null ? null : "noopener noreferrer")" aria-disabled="@(documentApprovalUrl is null && documentApprovalGitHubUrl is null ? "true" : null)" class="project-link group relative block border-b border-line" data-project-link>
+                    <div class="aspect-[57/35] overflow-hidden bg-raised"><img src="~/images/projects/document-approval.png" alt="Document Approval illustrative interface; replace with your approved project screenshot." width="1140" height="700" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025] group-focus-visible:scale-[1.025]" /></div>
+                    @* Remove this badge only after replacing the mockup with a real screenshot. *@
+                    <span class="absolute left-3 top-3 rounded border border-line bg-canvas px-2.5 py-1 text-xs text-muted">Sample interface</span>
+                    @if (documentApprovalUrl is not null || documentApprovalGitHubUrl is not null)
+                    {
+                        <span class="sr-only">Open Document Approval project link in a new tab</span>
+                    }
+                </a>
+                <div class="flex flex-1 flex-col p-6 sm:p-7">
+                    <p class="text-xs font-medium uppercase tracking-[0.12em] text-accent">Digital workflows</p>
+                    <h3 class="mt-3 text-xl font-semibold">Document Approval</h3>
+                    <p class="mt-3 text-sm leading-7 text-muted">A document workflow for submitting files, routing approvals, tracking decisions, and preparing a combined PDF when approval is complete.</p>
+                    <ul class="mb-6 mt-5 flex flex-wrap gap-2" aria-label="Document Approval technologies">
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">Razor Pages</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">C#</li>
+                        <li class="rounded border border-line bg-surface px-2.5 py-1.5 text-xs text-muted">QuestPDF</li>
+                    </ul>
+                    <div class="mt-auto flex flex-wrap gap-3 border-t border-line pt-5">
+                        @if (documentApprovalUrl is not null)
+                        {
+                            <a href="@documentApprovalUrl" target="_blank" rel="noopener noreferrer" data-project-website class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> for Document Approval (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the documentApprovalUrl value in Pages/Index.cshtml"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Website<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                        @if (documentApprovalGitHubUrl is not null)
+                        {
+                            <a href="@documentApprovalGitHubUrl" target="_blank" rel="noopener noreferrer" data-project-github class="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm font-medium transition hover:border-brand hover:text-accent"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> for Document Approval (opens in a new tab)</span></a>
+                        }
+                        else
+                        {
+                            <span class="inline-flex min-h-11 items-center gap-2.5 rounded-md border border-line px-4 py-2 text-sm text-muted" aria-disabled="true" title="Add the documentApprovalGitHubUrl value in Pages/Index.cshtml"><i class="fa-brands fa-github" aria-hidden="true"></i>GitHub<span class="sr-only"> link not added</span><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i></span>
+                        }
+                    </div>
+                </div>
+            </article>
+
+        </div>
+        @if (helpdeskUrl is null && helpdeskGitHubUrl is null && maintainXUrl is null && maintainXGitHubUrl is null && kaizenUrl is null && kaizenGitHubUrl is null && documentApprovalUrl is null && documentApprovalGitHubUrl is null)
+        {
+            <p class="mt-7 text-center text-sm leading-7 text-muted"><i class="fa-solid fa-circle-info mr-2 text-accent" aria-hidden="true"></i>Add your public website or GitHub URLs in this page to activate project links.</p>
+        }
+    </div>
+</section>
+
+@* SECTION 6: EXPERIENCE - Current role is draft content based on your work.
+   Enter your actual dates. Duplicate the article for an internship, freelance
+   project, university activity or volunteering; do not invent achievements. *@
+<section id="experience" class="py-20 sm:py-24" aria-labelledby="experience-title">
+    <header class="mx-auto mb-10 max-w-3xl px-6 text-center sm:mb-12"><p class="text-xs font-medium uppercase tracking-[0.18em] text-accent">Putting skills into practice</p><h2 id="experience-title" class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Experience</h2><span class="mx-auto mt-5 block h-0.5 w-10 bg-brand" aria-hidden="true"></span></header>
+    <div class="mx-auto max-w-5xl px-6 lg:px-10">
+        <article class="relative border-l border-line pl-7 sm:pl-10">
+            <span class="absolute -left-2 top-1.5 h-4 w-4 rounded-full border-4 border-canvas bg-brand" aria-hidden="true"></span>
+            <div class="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start">
+                <div><p class="text-xs font-medium uppercase tracking-widest text-accent">Professional experience</p><h3 class="mt-3 text-xl font-semibold sm:text-2xl">System Developer</h3><p class="mt-3 text-base text-muted">Isuzu Hicom Malaysia Sdn. Bhd.</p><p class="mt-1 text-sm leading-7 text-muted">Management Integrated System (MIS)</p></div>
+                <p class="inline-flex items-center gap-2 text-sm leading-7 text-muted"><i class="fa-regular fa-calendar text-accent" aria-hidden="true"></i>[Start month / year] &ndash; Present</p>
+            </div>
+            <ul class="mt-6 grid gap-4 text-sm leading-7 text-muted">
+                <li class="flex items-start gap-3"><i class="fa-solid fa-check mt-2 text-accent" aria-hidden="true"></i><span>Develop and maintain in-house web applications using ASP.NET Core Razor Pages, C#, and SQL Server.</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-check mt-2 text-accent" aria-hidden="true"></i><span>Translate departmental requirements into practical workflows for employee support, maintenance, and document approvals.</span></li>
+                <li class="flex items-start gap-3"><i class="fa-solid fa-check mt-2 text-accent" aria-hidden="true"></i><span>Improve interfaces so employees can understand the next step and complete everyday tasks more easily.</span></li>
+            </ul>
+        </article>
+        @* To add another experience: duplicate the article above, add mt-10,
+           and replace its role, organization, period and responsibilities. *@
+    </div>
+</section>
+
+@* SECTION 7: CERTIFICATES - These are placeholders, not claimed credentials.
+   Replace names, issuers and dates; remove any cards that do not apply. *@
+<section id="certificates" class="border-y border-line bg-surface py-20 sm:py-24" aria-labelledby="certificates-title">
+    <header class="mx-auto mb-10 max-w-3xl px-6 text-center sm:mb-12"><p class="text-xs font-medium uppercase tracking-[0.18em] text-accent">Learning &amp; recognition</p><h2 id="certificates-title" class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Certificates</h2><span class="mx-auto mt-5 block h-0.5 w-10 bg-brand" aria-hidden="true"></span></header>
+    <div class="mx-auto grid max-w-6xl gap-5 px-6 md:grid-cols-3 lg:px-10">
+        <article class="flex min-w-0 flex-col rounded-xl border border-line bg-canvas p-6 sm:p-7" data-certificate>
+            <span class="flex h-12 w-12 items-center justify-center rounded-lg border border-line bg-surface text-xl text-accent"><i class="fa-solid fa-laptop" aria-hidden="true"></i></span>
+            <p class="mt-5 text-xs font-medium uppercase tracking-[0.1em] text-accent">Online course</p>
+            <h3 class="mt-3 text-lg font-semibold leading-7">[Course certificate name]</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">[Course provider]</p>
+            <p class="mb-6 mt-3 flex items-center gap-2 text-sm text-muted"><i class="fa-regular fa-calendar" aria-hidden="true"></i>[Month / year]</p>
+            <div class="mt-auto border-t border-line pt-4">
+                @if (courseCredentialUrl is not null)
+                {
+                    <a href="@courseCredentialUrl" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-accent hover:underline" data-credential-link>View credential<i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span class="sr-only"> (opens in a new tab)</span></a>
+                }
+                else
+                {
+                    <span class="inline-flex min-h-11 items-center gap-2 text-sm text-muted"><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i>Add credential link</span>
+                }
+            </div>
+        </article>
+        <article class="flex min-w-0 flex-col rounded-xl border border-line bg-canvas p-6 sm:p-7" data-certificate>
+            <span class="flex h-12 w-12 items-center justify-center rounded-lg border border-line bg-surface text-xl text-accent"><i class="fa-solid fa-certificate" aria-hidden="true"></i></span>
+            <p class="mt-5 text-xs font-medium uppercase tracking-[0.1em] text-accent">Professional certificate</p>
+            <h3 class="mt-3 text-lg font-semibold leading-7">[Professional certificate name]</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">[Issuing organization]</p>
+            <p class="mb-6 mt-3 flex items-center gap-2 text-sm text-muted"><i class="fa-regular fa-calendar" aria-hidden="true"></i>[Month / year]</p>
+            <div class="mt-auto border-t border-line pt-4">
+                @if (professionalCredentialUrl is not null)
+                {
+                    <a href="@professionalCredentialUrl" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-accent hover:underline" data-credential-link>View credential<i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span class="sr-only"> (opens in a new tab)</span></a>
+                }
+                else
+                {
+                    <span class="inline-flex min-h-11 items-center gap-2 text-sm text-muted"><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i>Add credential link</span>
+                }
+            </div>
+        </article>
+        <article class="flex min-w-0 flex-col rounded-xl border border-line bg-canvas p-6 sm:p-7" data-certificate>
+            <span class="flex h-12 w-12 items-center justify-center rounded-lg border border-line bg-surface text-xl text-accent"><i class="fa-solid fa-trophy" aria-hidden="true"></i></span>
+            <p class="mt-5 text-xs font-medium uppercase tracking-[0.1em] text-accent">Competition / award</p>
+            <h3 class="mt-3 text-lg font-semibold leading-7">[Competition or award name]</h3>
+            <p class="mt-3 text-sm leading-7 text-muted">[Organizer / awarding body]</p>
+            <p class="mb-6 mt-3 flex items-center gap-2 text-sm text-muted"><i class="fa-regular fa-calendar" aria-hidden="true"></i>[Month / year]</p>
+            <div class="mt-auto border-t border-line pt-4">
+                @if (awardCredentialUrl is not null)
+                {
+                    <a href="@awardCredentialUrl" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-3 text-sm font-medium text-accent hover:underline" data-credential-link>View credential<i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span class="sr-only"> (opens in a new tab)</span></a>
+                }
+                else
+                {
+                    <span class="inline-flex min-h-11 items-center gap-2 text-sm text-muted"><i class="fa-solid fa-link-slash text-xs" aria-hidden="true"></i>Add credential link</span>
+                }
+            </div>
+        </article>
+    </div>
+</section>
+
+@* SECTION 8: CONTACT - Email, LinkedIn, GitHub, downloadable resume and
+   the existing email-draft form. Values are at the top of this file. *@
+<section id="contact" class="py-20 sm:py-24" aria-labelledby="contact-title">
+    <header class="mx-auto mb-10 max-w-3xl px-6 text-center sm:mb-12"><p class="text-xs font-medium uppercase tracking-[0.18em] text-accent">Let's start a conversation</p><h2 id="contact-title" class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Contact</h2><span class="mx-auto mt-5 block h-0.5 w-10 bg-brand" aria-hidden="true"></span></header>
+    <div class="mx-auto grid max-w-6xl items-start gap-10 px-6 lg:grid-cols-2 lg:gap-14 lg:px-10">
+        <div>
+            <h3 class="text-2xl font-semibold">Have something in mind?</h3>
+            <p class="mt-4 max-w-lg text-base leading-8 text-muted">For opportunities, collaborations, or a conversation about building useful software, get in touch.</p>
+            <div class="mt-7 grid gap-4 sm:grid-cols-2">
+                <div class="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-5"><i class="fa-solid fa-envelope text-2xl text-accent" aria-hidden="true"></i><h4 class="mt-4 font-medium">Email</h4>
+                    @if (contactConfigured)
+                    {
+                        <a href="mailto:@contactEmail" class="mt-3 inline-flex min-h-11 items-center break-all text-sm leading-6 text-accent hover:underline">@contactEmail</a>
+                    }
+                    else
+                    {
+                        <p class="mt-3 min-h-11 text-sm leading-6 text-muted">[Your email address]</p>
+                    }
+                </div>
+                <div class="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-5"><i class="fa-brands fa-linkedin text-2xl text-accent" aria-hidden="true"></i><h4 class="mt-4 font-medium">LinkedIn</h4>
+                    @if (linkedInUrl is not null)
+                    {
+                        <a href="@linkedInUrl" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-accent hover:underline">View profile<i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span class="sr-only"> (opens in a new tab)</span></a>
+                    }
+                    else
+                    {
+                        <p class="mt-3 min-h-11 text-sm leading-6 text-muted">[Your LinkedIn profile]</p>
+                    }
+                </div>
+                <div class="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-5"><i class="fa-brands fa-github text-2xl text-accent" aria-hidden="true"></i><h4 class="mt-4 font-medium">GitHub</h4>
+                    @if (gitHubUrl is not null)
+                    {
+                        <a href="@gitHubUrl" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-accent hover:underline">View repositories<i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span class="sr-only"> (opens in a new tab)</span></a>
+                    }
+                    else
+                    {
+                        <p class="mt-3 min-h-11 text-sm leading-6 text-muted">[Your GitHub profile]</p>
+                    }
+                </div>
+                <div class="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-5"><i class="fa-solid fa-file-arrow-down text-2xl text-accent" aria-hidden="true"></i><h4 class="mt-4 font-medium">Resume</h4>
+                    @if (resumePath is { } contactResume)
+                    {
+                        <a href="@Url.Content(contactResume)" download class="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-accent hover:underline">Download resume<i class="fa-solid fa-download text-xs" aria-hidden="true"></i></a>
+                    }
+                    else
+                    {
+                        <p class="mt-3 min-h-11 text-sm leading-6 text-muted">[Add your resume PDF]</p>
+                    }
+                </div>
+            </div>
+            <p class="mt-6 flex items-center gap-3 text-sm text-muted"><i class="fa-solid fa-location-dot text-accent" aria-hidden="true"></i>Malaysia</p>
+        </div>
+        <form method="post" asp-page="/Index" asp-page-handler="Contact" asp-fragment="contact" id="contact-form" class="grid gap-5" data-email="@(contactConfigured ? contactEmail : "")">
+            <h3 class="text-xl font-medium">Tell me about your project</h3>
+            <noscript><p class="rounded-md border border-line p-4 text-xs leading-6 text-muted">Without JavaScript, this form submits to this website to validate your draft. It does not send or store an email.</p></noscript>
+            <div asp-validation-summary="All" role="alert"></div>
+            <div class="hidden" aria-hidden="true"><label for="Website">Leave this field empty</label><input id="Website" name="Website" tabindex="-1" autocomplete="off" /></div>
+            <div><label asp-for="Input.Name" class="mb-2 block text-sm">Your name</label><input asp-for="Input.Name" class="min-h-[52px] w-full rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent" required minlength="2" maxlength="100" autocomplete="name" /><span asp-validation-for="Input.Name"></span></div>
+            <div><label asp-for="Input.Email" class="mb-2 block text-sm">Your email</label><input asp-for="Input.Email" type="email" class="min-h-[52px] w-full rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent" required maxlength="254" autocomplete="email" placeholder="you@company.com" /><span asp-validation-for="Input.Email"></span></div>
+            <div><label asp-for="Input.Subject" class="mb-2 block text-sm">Project or subject</label><input asp-for="Input.Subject" class="min-h-[52px] w-full rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent" required minlength="3" maxlength="120" /><span asp-validation-for="Input.Subject"></span></div>
+            <div><label asp-for="Input.Message" class="mb-2 block text-sm">Your message</label><textarea asp-for="Input.Message" rows="5" class="w-full resize-y rounded-md border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent" required minlength="20" maxlength="2000" placeholder="A little context, what you need, and what you have in mind."></textarea><span asp-validation-for="Input.Message"></span></div>
+            <button type="submit" data-create-draft disabled="@(!contactConfigured)" class="inline-flex min-h-[52px] items-center justify-center gap-3 justify-self-start rounded-md bg-brand px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Create email draft<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            <p class="text-xs leading-6 text-muted">Prepares a draft for your email app. This website does not send or store messages.</p>
+            @if (!contactConfigured)
+            {
+                <p class="text-xs leading-6 text-accent">Set contactEmail at the top of Pages/Index.cshtml to enable this form.</p>
+            }
+            <div data-contact-result hidden="@(contactDraftUrl is null)" class="rounded-lg border border-brand/40 bg-surface p-5" role="status" aria-live="polite">
+                <p class="text-sm leading-7">Your draft is ready. Review it in your email app, then send it yourself.</p><a href="@contactDraftUrl" data-draft-link class="mt-3 inline-flex min-h-11 items-center gap-3 text-sm text-accent hover:underline">Continue in your email app<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </form>
+    </div>
+</section>
+</main>
+
+@* FOOTER - Edit your name and tagline here as well. *@
+<footer class="border-t border-line bg-surface">
+    <div class="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+        <a href="#home" class="text-2xl font-semibold">Ikmal<span class="text-accent">.</span><span class="mt-1 block text-sm font-normal text-muted">System Developer</span></a>
+        <nav class="flex flex-wrap gap-6 text-sm" aria-label="Footer navigation">
+            <a href="#projects" class="inline-flex min-h-11 items-center hover:text-accent">Projects</a>
+            <a href="#contact" class="inline-flex min-h-11 items-center hover:text-accent">Contact</a>
+            @if (resumePath is { } footerResume)
+            {
+                <a href="@Url.Content(footerResume)" download class="inline-flex min-h-11 items-center gap-2 hover:text-accent">Resume<i class="fa-solid fa-download text-xs" aria-hidden="true"></i></a>
+            }
+        </nav>
+        <a href="#home" class="inline-flex min-h-11 items-center gap-3 text-sm text-muted hover:text-accent">Back to top<i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+    </div>
+    <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 border-t border-line px-6 py-6 text-xs leading-6 text-muted lg:px-10"><p>&copy; @DateTime.UtcNow.Year Ikmal. Built with ASP.NET Core Razor Pages.</p><p>Thoughtful design. Practical code.</p></div>
+</footer>
+</div>
+<div data-toast class="fixed bottom-6 left-1/2 z-[70] w-[calc(100%-3rem)] max-w-md -translate-x-1/2 rounded-lg border border-line bg-raised px-5 py-4 text-sm text-copy shadow-xl" role="status" aria-live="polite" hidden></div>

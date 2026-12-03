@@ -1,0 +1,44 @@
+/* Tailwind utilities own the layout, sizing, spacing, colors and typography.
+   Only browser behavior, navigation state, and validation states belong here. */
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body { overflow-wrap: break-word; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #60a5fa; outline-offset: 5px; }
+::selection { background: #2563eb; color: white; }
+a, button { touch-action: manipulation; }
+.nav-link[aria-current="location"] { color: #60a5fa; background: #1c1c25; }
+.nav-link[aria-current="location"]::after {
+    content: ""; position: absolute; left: 0; top: 25%; bottom: 25%;
+    width: 2px; border-radius: 2px; background: #2563eb;
+}
+.input-validation-error { border-color: #60a5fa !important; }
+.field-validation-error, .validation-summary-errors { color: #bfdbfe; font-size: .875rem; }
+.validation-summary-valid, .field-validation-valid { display: none; }
+.validation-summary-errors { border: 1px solid #3b82f6; border-radius: .5rem; padding: 1rem; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero-card-frame, .hero-card-panel, .hero-card-corner {
+        transition: transform 250ms ease, border-color 250ms ease;
+    }
+
+    .hero-card:hover .hero-card-frame {
+        transform: translate(-8px, -8px);
+    }
+
+    .hero-card:hover .hero-card-panel, .hero-card:hover .hero-card-corner {
+        transform: translateY(-4px);
+    }
+
+    .hero-card:hover .hero-card-corner {
+        border-color: #60a5fa;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* A project becomes interactive only when its Razor-page URL is configured. */
+.project-link[aria-disabled="true"] { cursor: default; }
+.project-link[aria-disabled="true"] img { transform: none !important; }
